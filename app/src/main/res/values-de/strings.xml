@@ -591,4 +591,29 @@
     <string name="study_tip_keep_going">Weiter so — du bist auf dem richtigen Weg!</string>
     <string name="study_health_filter_leeches">Problemkarten angezeigt</string>
     <string name="study_health_filter_clear">Filter löschen</string>
+
+    <!-- Backup section in the app settings -->
+    <string name="settings_backup_title">Backup</string>
+    <string name="settings_backup_subtitle">Dein Ordner wird nach jeder Kartenänderung aktualisiert</string>
+    <string name="backup_folder_label">Ordner: %1$s</string>
+    <string name="backup_no_folder">Kein Ordner ausgewählt</string>
+    <string name="backup_last">Letztes Backup: %1$s</string>
+    <string name="backup_last_never">Noch kein Backup</string>
+    <string name="backup_last_failed">Letztes Backup fehlgeschlagen: %1$s</string>
+    <string name="backup_now">Jetzt sichern</string>
+    <string name="backup_share">Backup teilen</string>
+    <string name="backup_restore">Wiederherstellen</string>
+    <string name="backup_change_folder">Ordner ändern</string>
+    <string name="backup_restore_confirm_title">Backup wiederherstellen?</string>
+    <string name="backup_restore_confirm_message">Backup vom %1$s, Karten: %2$d.\n\nAlle aktuellen Karten und Kategorien werden ersetzt, Einstellungen und Serie auf den Stand des Backups zurückgesetzt.</string>
+    <string name="backup_folder_has_backup_title">Dieser Ordner enthält schon ein Backup</string>
+    <string name="backup_folder_has_backup_message">Backup vom %1$s, Karten: %2$d.\n\nWiederherstellen ersetzt alle Karten auf diesem Gerät durch das Backup, Überschreiben ersetzt das Backup durch die Karten auf diesem Gerät.</string>
+    <string name="backup_folder_unreadable">Dieser Ordner enthält eine backup.json, die sich nicht lesen lässt. Mit den Karten auf diesem Gerät überschreiben?</string>
+    <string name="backup_restore_it">Wiederherstellen</string>
+    <string name="backup_overwrite_it">Überschreiben</string>
+    <string name="backup_saved">Backup gespeichert</string>
+    <string name="backup_failed">Backup fehlgeschlagen: %1$s</string>
+    <string name="backup_restored">Wiederhergestellte Karten: %1$d</string>
+    <string name="backup_restore_failed">Wiederherstellen fehlgeschlagen: %1$s</string>
+    <string name="backup_share_failed">Backup konnte nicht erstellt werden: %1$s</string>
 </resources>

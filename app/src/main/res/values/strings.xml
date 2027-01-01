@@ -597,4 +597,29 @@
     <string name="study_tip_keep_going">Keep going — you\'re on track!</string>
     <string name="study_health_filter_leeches">Showing leech cards</string>
     <string name="study_health_filter_clear">Clear filter</string>
+
+    <!-- Backup section in the app settings -->
+    <string name="settings_backup_title">Backup</string>
+    <string name="settings_backup_subtitle">Your folder is updated after every card change</string>
+    <string name="backup_folder_label">Folder: %1$s</string>
+    <string name="backup_no_folder">No folder selected</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_last_never">No backup yet</string>
+    <string name="backup_last_failed">Last backup failed: %1$s</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_share">Share backup</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_change_folder">Change folder</string>
+    <string name="backup_restore_confirm_title">Restore backup?</string>
+    <string name="backup_restore_confirm_message">Backup from %1$s, cards: %2$d.\n\nAll current cards and categories are replaced, and settings and streak go back to the state of the backup.</string>
+    <string name="backup_folder_has_backup_title">This folder already has a backup</string>
+    <string name="backup_folder_has_backup_message">Backup from %1$s, cards: %2$d.\n\nRestore it to replace all cards on this device with it, or overwrite it with the cards on this device.</string>
+    <string name="backup_folder_unreadable">This folder has a backup.json that cannot be read. Overwrite it with the cards on this device?</string>
+    <string name="backup_restore_it">Restore it</string>
+    <string name="backup_overwrite_it">Overwrite it</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">Backup failed: %1$s</string>
+    <string name="backup_restored">Restored cards: %1$d</string>
+    <string name="backup_restore_failed">Restore failed: %1$s</string>
+    <string name="backup_share_failed">Could not create the backup: %1$s</string>
 </resources>

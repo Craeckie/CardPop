@@ -181,6 +181,8 @@ data class RestoreResult(
 data class BackupInfo(
     val exists: Boolean,
     val filePath: String,
+    /** False if the file exists but is not a backup this app can parse. */
+    val readable: Boolean = false,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
     val categoryCount: Int = 0,

@@ -39,6 +39,7 @@ class BackupPreferences @Inject constructor(
         private const val KEY_FIRST_LAUNCH = "is_first_launch"
         private const val KEY_BACKUP_DIALOG_SHOWN = "backup_dialog_shown"
         private const val KEY_LAST_BACKUP_TIMESTAMP = "last_backup_timestamp"
+        private const val KEY_LAST_BACKUP_ERROR = "last_backup_error"
         private const val KEY_APP_INSTALLED_TIMESTAMP = "app_installed_timestamp"
         private const val KEY_SAF_TREE_URI = "saf_tree_uri"
         
@@ -151,7 +152,29 @@ class BackupPreferences @Inject constructor(
      * Sets the SAF tree URI for backup folder.
      */
     fun setSafTreeUri(uri: String?) {
-        prefs.edit().putString(KEY_SAF_TREE_URI, uri).apply()
+        val editor = prefs.edit().putString(KEY_SAF_TREE_URI, uri)
+        // The recorded results belong to the folder they were written to.
+        if (uri != getSafTreeUri()) {
+            editor.remove(KEY_LAST_BACKUP_TIMESTAMP).remove(KEY_LAST_BACKUP_ERROR)
+        }
+        editor.apply()
+    }
+
+    /** Time of the last successful backup into the configured folder, 0 if unknown. */
+    fun getLastBackupTimestamp(): Long = prefs.getLong(KEY_LAST_BACKUP_TIMESTAMP, 0L)
+
+    /** Why the last backup failed, null if it succeeded. */
+    fun getLastBackupError(): String? = prefs.getString(KEY_LAST_BACKUP_ERROR, null)
+
+    fun recordBackupSuccess(timestamp: Long) {
+        prefs.edit()
+            .putLong(KEY_LAST_BACKUP_TIMESTAMP, timestamp)
+            .remove(KEY_LAST_BACKUP_ERROR)
+            .apply()
+    }
+
+    fun recordBackupFailure(message: String) {
+        prefs.edit().putString(KEY_LAST_BACKUP_ERROR, message).apply()
     }
     
     /**

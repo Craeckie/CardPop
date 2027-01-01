@@ -92,6 +92,17 @@
             </intent-filter>
         </receiver>
 
+        <!-- Hands a freshly written backup from the cache to the share sheet -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
+
         <!-- Timer Foreground Service -->
         <service
             android:name=".service.TimerForegroundService"

@@ -59,12 +59,17 @@ import com.cardpop.app.util.IntervalConstants
 import com.cardpop.app.data.model.FlashcardFont
 import com.cardpop.app.data.model.FlashcardTheme
 import com.cardpop.app.data.model.Language
+import com.cardpop.app.presentation.component.BackupEffects
+import com.cardpop.app.presentation.component.BackupSettingsContent
 import com.cardpop.app.presentation.component.BatteryOptimizationSettingItem
+import com.cardpop.app.presentation.component.PendingFolderDialog
+import com.cardpop.app.presentation.component.rememberBackupFolderPicker
 import com.cardpop.app.presentation.component.DonationDialog
 import com.cardpop.app.presentation.component.getHeaderContainerColor
 import com.cardpop.app.presentation.component.getHeaderContentColor
 import com.cardpop.app.presentation.component.welcome.LanguageSelectionDialog
 import com.cardpop.app.presentation.viewmodel.AppSettingsViewModel
+import com.cardpop.app.presentation.viewmodel.BackupViewModel
 import androidx.compose.ui.res.stringResource
 import com.cardpop.app.R
 
@@ -144,12 +149,18 @@ fun AppSettingsScreen(
     val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsState()
     val hasOverlayPermission by viewModel.hasOverlayPermission.collectAsState()
 
+    val backupViewModel: BackupViewModel = hiltViewModel()
+    val backupState by backupViewModel.uiState.collectAsState()
+    val pickBackupFolder = rememberBackupFolderPicker { backupViewModel.selectFolder(it) }
+    BackupEffects(backupViewModel, backupState)
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshActualRetention()
                 viewModel.refreshPermissions()
+                backupViewModel.refresh()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -474,6 +485,21 @@ fun AppSettingsScreen(
             
             item {
                 AppSettingsSection(
+                    title = stringResource(R.string.settings_backup_title),
+                    subtitle = stringResource(R.string.settings_backup_subtitle)
+                ) {
+                    BackupSettingsContent(
+                        state = backupState,
+                        onChangeFolder = pickBackupFolder,
+                        onBackUpNow = { backupViewModel.backUpNow() },
+                        onShare = { backupViewModel.shareBackup() },
+                        onRestore = { backupViewModel.restore() }
+                    )
+                }
+            }
+
+            item {
+                AppSettingsSection(
                     title = stringResource(R.string.settings_support_title),
                     subtitle = stringResource(R.string.settings_support_subtitle)
                 ) {
@@ -509,6 +535,15 @@ fun AppSettingsScreen(
                 }
             }
         }
+    }
+
+    backupState.pendingFolder?.let { pending ->
+        PendingFolderDialog(
+            pending = pending,
+            onRestore = { backupViewModel.restorePendingFolder() },
+            onOverwrite = { backupViewModel.overwritePendingFolder() },
+            onCancel = { backupViewModel.cancelPendingFolder() }
+        )
     }
 
     // Language Selection Dialog  

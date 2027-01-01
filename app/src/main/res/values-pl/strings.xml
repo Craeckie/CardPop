@@ -591,4 +591,29 @@
     <string name="study_tip_keep_going">Tak trzymaj — jesteś na dobrej drodze!</string>
     <string name="study_health_filter_leeches">Widok kart problematycznych</string>
     <string name="study_health_filter_clear">Wyczyść filtr</string>
+
+    <!-- Backup section in the app settings -->
+    <string name="settings_backup_title">Kopia zapasowa</string>
+    <string name="settings_backup_subtitle">Folder jest aktualizowany po każdej zmianie fiszek</string>
+    <string name="backup_folder_label">Folder: %1$s</string>
+    <string name="backup_no_folder">Nie wybrano folderu</string>
+    <string name="backup_last">Ostatnia kopia: %1$s</string>
+    <string name="backup_last_never">Brak kopii</string>
+    <string name="backup_last_failed">Ostatnia kopia nie powiodła się: %1$s</string>
+    <string name="backup_now">Utwórz kopię teraz</string>
+    <string name="backup_share">Udostępnij kopię</string>
+    <string name="backup_restore">Przywróć</string>
+    <string name="backup_change_folder">Zmień folder</string>
+    <string name="backup_restore_confirm_title">Przywrócić kopię?</string>
+    <string name="backup_restore_confirm_message">Kopia z %1$s, fiszki: %2$d.\n\nWszystkie obecne fiszki i kategorie zostaną zastąpione, a ustawienia i seria wrócą do stanu z kopii.</string>
+    <string name="backup_folder_has_backup_title">W tym folderze jest już kopia</string>
+    <string name="backup_folder_has_backup_message">Kopia z %1$s, fiszki: %2$d.\n\nPrzywrócenie zastąpi nią wszystkie fiszki na tym urządzeniu, a nadpisanie zastąpi kopię fiszkami z tego urządzenia.</string>
+    <string name="backup_folder_unreadable">W tym folderze jest plik backup.json, którego nie można odczytać. Nadpisać go fiszkami z tego urządzenia?</string>
+    <string name="backup_restore_it">Przywróć</string>
+    <string name="backup_overwrite_it">Nadpisz</string>
+    <string name="backup_saved">Kopia zapisana</string>
+    <string name="backup_failed">Kopia nie powiodła się: %1$s</string>
+    <string name="backup_restored">Przywrócone fiszki: %1$d</string>
+    <string name="backup_restore_failed">Przywracanie nie powiodło się: %1$s</string>
+    <string name="backup_share_failed">Nie udało się utworzyć kopii: %1$s</string>
 </resources>

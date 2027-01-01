@@ -22,6 +22,7 @@ import com.cardpop.app.data.backup.BackupManager
 import com.cardpop.app.data.backup.RestoreResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -44,6 +45,8 @@ class BackupRepository @Inject constructor(
     /**
      * Gets backup file information for UI display.
      */
+    suspend fun getBackupInfo(treeUri: String): BackupInfo = backupManager.getBackupInfo(treeUri)
+
     suspend fun getBackupInfo(): BackupInfo = withContext(Dispatchers.IO) {
         backupManager.getBackupInfo()
     }
@@ -59,9 +62,13 @@ class BackupRepository @Inject constructor(
     /**
      * Restores data from backup file.
      */
-    suspend fun restoreBackup(): Result<RestoreResult> = withContext(Dispatchers.IO) {
-        backupManager.restoreBackup()
-    }
+    suspend fun restoreBackup(fromFolder: String? = null): Result<RestoreResult> =
+        backupManager.restoreBackup(fromFolder)
+
+    /**
+     * Writes a fresh backup file to hand to another app.
+     */
+    suspend fun createShareableBackup(): Result<File> = backupManager.createShareableBackup()
     
     /**
      * Deletes the backup file.

@@ -45,6 +45,7 @@ CardPop helps you learn **passively** while using your phone. Flashcards will ap
 - 📇 **Pleco import** — import flashcards exported as XML from the [Pleco](https://www.pleco.com/) dictionary app; simplified headword → front, pinyin (converted to tone marks) + every sense of the definition → back
 - 📊 **More statistics** — review history chart (last 30 days) and rating distribution chart
 - 💾 **Backup includes settings** — every card change is immediately backed up as a JSON file (including app settings) via Android’s Storage Access Framework
+- 🗂️ **Backup controls in the settings** — see which folder is used and when the last backup succeeded or why it failed, back up now, restore, change the folder (you are asked before an existing backup there is touched), or share a fresh backup with another app.
 - 😴 **Snooze** — pause the overlay for a configurable number of minutes
 - 🚫 **App blocklist** — suppress the overlay while specific apps are in the foreground
 - 👆 **Swipe to rate** — opt-in mode (Settings → Appearance) that replaces the rating buttons with directional swipes: ← Again, → Easy, ↑ Good, ↓ Hard. The overlay fades to the rating colour as you pull; release past the threshold to submit.

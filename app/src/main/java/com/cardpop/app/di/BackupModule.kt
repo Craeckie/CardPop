@@ -21,6 +21,7 @@ import android.content.Context
 import com.cardpop.app.data.backup.BackupManager
 import com.cardpop.app.data.dao.CategoryDao
 import com.cardpop.app.data.dao.FlashcardDao
+import com.cardpop.app.data.database.FloatingLearningDatabase
 import com.cardpop.app.data.repository.BackupRepository
 import com.cardpop.app.data.repository.SettingsRepository
 import com.cardpop.app.data.source.BackupPreferences
@@ -52,7 +53,8 @@ object BackupModule {
         backupPreferences: BackupPreferences,
         settingsRepository: SettingsRepository,
         flashcardUiPreferences: FlashcardUiPreferences,
-        reviewHistoryPreferences: ReviewHistoryPreferences
+        reviewHistoryPreferences: ReviewHistoryPreferences,
+        database: FloatingLearningDatabase
     ): BackupManager {
         return BackupManager(
             context = context,
@@ -62,7 +64,8 @@ object BackupModule {
             backupPreferences = backupPreferences,
             settingsRepository = settingsRepository,
             flashcardUiPreferences = flashcardUiPreferences,
-            reviewHistoryPreferences = reviewHistoryPreferences
+            reviewHistoryPreferences = reviewHistoryPreferences,
+            database = database
         )
     }
 
