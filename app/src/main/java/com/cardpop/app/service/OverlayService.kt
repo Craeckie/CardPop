@@ -34,6 +34,8 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
+import com.cardpop.app.domain.util.ChoiceOptions
+import com.cardpop.app.presentation.component.CHOICE_MIN_HEIGHT_DP
 import com.cardpop.app.R
 import com.cardpop.app.data.entity.FlashcardEntity
 import com.cardpop.app.domain.model.FlashcardRating
@@ -271,7 +273,8 @@ class OverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, SavedStat
         val success = overlayManager.showOverlay(
             lifecycleOwner = this,
             viewModelStoreOwner = this,
-            savedStateRegistryOwner = this
+            savedStateRegistryOwner = this,
+            minHeightDp = if (ChoiceOptions.parse(flashcard.question) != null) CHOICE_MIN_HEIGHT_DP else 0f
         ) {
             overlayComponents.OverlayContent(
                 flashcard = flashcard,

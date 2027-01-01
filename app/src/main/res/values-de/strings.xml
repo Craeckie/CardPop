@@ -264,6 +264,9 @@
     <string name="edit_flashcard_title">Lernkarte bearbeiten</string>
     <string name="flashcard_question_label">Frage</string>
     <string name="flashcard_question_placeholder">Gib deine Frage ein...</string>
+    <string name="flashcard_question_choice_hint">Für Auswahlantworten: letzte Zeile wie [richtig | falsch], die richtige zuerst (2–4).</string>
+    <string name="choice_correct">Richtige Antwort</string>
+    <string name="choice_your_pick">Deine Wahl</string>
     <string name="flashcard_answer_label">Antwort</string>
     <string name="flashcard_answer_placeholder">Gib deine Antwort ein...</string>
     <string name="flashcard_save_button">Speichern</string>

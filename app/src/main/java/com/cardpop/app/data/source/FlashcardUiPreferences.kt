@@ -106,7 +106,8 @@ class FlashcardUiPreferences @Inject constructor(
         return (dp * density + 0.5f).toInt()
     }
 
-    fun getFlashcardUiState(): FlashcardUiState {
+    /** [minHeightDp] raises a smaller popup for one card; nothing is saved. */
+    fun getFlashcardUiState(minHeightDp: Float = 0f): FlashcardUiState {
         val (screenWidth, screenHeight) = getScreenDimensions()
         val (refWidth, refHeight) = getReferenceDimensions()
 
@@ -118,7 +119,10 @@ class FlashcardUiPreferences @Inject constructor(
         val positionX = percentToPixels(xPercent, screenWidth)
         val positionY = percentToPixels(yPercent, screenHeight)
         val width = percentToPixels(widthPercent, refWidth)
-        val height = percentToPixels(heightPercent, refHeight)
+        val height = maxOf(
+            percentToPixels(heightPercent, refHeight),
+            minOf(dpToPixels(minHeightDp), screenHeight)
+        )
 
         val constrainedX = positionX.coerceIn(0, (screenWidth - width).coerceAtLeast(0))
         val constrainedY = positionY.coerceIn(0, (screenHeight - height).coerceAtLeast(0))

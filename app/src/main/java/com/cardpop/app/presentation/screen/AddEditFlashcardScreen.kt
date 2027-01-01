@@ -250,7 +250,8 @@ fun AddEditFlashcardScreen(
                 },
                 onRemoveImage = { viewModel.removeTempImage(isQuestion = true) },
                 bringIntoViewRequester = questionBringIntoViewRequester,
-                coroutineScope = coroutineScope
+                coroutineScope = coroutineScope,
+                supportingText = stringResource(R.string.flashcard_question_choice_hint)
             )
             
             // Answer input field
@@ -353,7 +354,8 @@ private fun FlashcardInputCard(
     onAddImage: () -> Unit,
     onRemoveImage: () -> Unit,
     bringIntoViewRequester: BringIntoViewRequester,
-    coroutineScope: kotlinx.coroutines.CoroutineScope
+    coroutineScope: kotlinx.coroutines.CoroutineScope,
+    supportingText: String? = null
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -409,6 +411,7 @@ private fun FlashcardInputCard(
                 },
             label = { Text(label) },
             placeholder = { Text(placeholder) },
+            supportingText = supportingText?.let { { Text(it) } },
             minLines = 1,
             maxLines = Int.MAX_VALUE, // Auto-expand as user types
             keyboardOptions = KeyboardOptions(

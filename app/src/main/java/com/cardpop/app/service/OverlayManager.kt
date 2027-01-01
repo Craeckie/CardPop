@@ -52,6 +52,8 @@ class OverlayManager(
     private var windowManager: WindowManager? = null
     private var overlayView: View? = null
     private var isClosing = false
+    /** The card made the window higher than the user's size, which must then not be saved. */
+    private var raised = false
     
     init {
         windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -65,10 +67,12 @@ class OverlayManager(
         lifecycleOwner: LifecycleOwner,
         viewModelStoreOwner: ViewModelStoreOwner,
         savedStateRegistryOwner: SavedStateRegistryOwner,
+        minHeightDp: Float = 0f,
         content: @androidx.compose.runtime.Composable () -> Unit
     ): Boolean {
         try {
-            val uiState = flashcardUiPreferences.getFlashcardUiState()
+            val uiState = flashcardUiPreferences.getFlashcardUiState(minHeightDp)
+            raised = uiState.height > flashcardUiPreferences.getFlashcardUiState().height
 
             val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -169,7 +173,7 @@ class OverlayManager(
                 params.x = constrained.positionX
                 params.y = constrained.positionY
                 windowManager?.updateViewLayout(view, params)
-                flashcardUiPreferences.saveSize(params.width, params.height)
+                if (!raised) flashcardUiPreferences.saveSize(params.width, params.height)
                 flashcardUiPreferences.savePosition(params.x, params.y)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to relayout for configuration change", e)

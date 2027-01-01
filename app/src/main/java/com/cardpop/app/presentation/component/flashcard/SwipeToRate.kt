@@ -38,44 +38,34 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cardpop.app.R
 import com.cardpop.app.domain.model.FlashcardRating
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import com.cardpop.app.domain.model.SwipeDirection
 import kotlin.math.abs
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.VectorConverter
 
 private const val COMMIT_THRESHOLD_DP = 120f
 
-enum class SwipeDirection {
-    LEFT, RIGHT, UP, DOWN;
-
-    fun toRating(): FlashcardRating = when (this) {
-        LEFT  -> FlashcardRating.WRONG
-        RIGHT -> FlashcardRating.EASY
-        UP    -> FlashcardRating.GOOD
-        DOWN  -> FlashcardRating.HARD
-    }
-
-    fun color(): Color = toRating().ratingColor()
-
-    fun icon(): ImageVector = when (this) {
-        LEFT  -> Icons.AutoMirrored.Filled.ArrowBack
-        RIGHT -> Icons.AutoMirrored.Filled.ArrowForward
-        UP    -> Icons.Default.ArrowUpward
-        DOWN  -> Icons.Default.ArrowDownward
-    }
+fun SwipeDirection.toRating(): FlashcardRating = when (this) {
+    SwipeDirection.LEFT  -> FlashcardRating.WRONG
+    SwipeDirection.RIGHT -> FlashcardRating.EASY
+    SwipeDirection.UP    -> FlashcardRating.GOOD
+    SwipeDirection.DOWN  -> FlashcardRating.HARD
 }
 
-/**
- * State holder for the swipe gesture. Offset drives the card translation;
- * direction and fraction drive the tint overlay.
- */
+fun SwipeDirection.color(): Color = toRating().ratingColor()
+
+fun SwipeDirection.icon(): ImageVector = when (this) {
+    SwipeDirection.LEFT  -> Icons.AutoMirrored.Filled.ArrowBack
+    SwipeDirection.RIGHT -> Icons.AutoMirrored.Filled.ArrowForward
+    SwipeDirection.UP    -> Icons.Default.ArrowUpward
+    SwipeDirection.DOWN  -> Icons.Default.ArrowDownward
+}
+
+/** State holder for the swipe gesture; direction and fraction drive the tint overlay. */
 class SwipeState {
-    val offset = Animatable(Offset.Zero, Offset.VectorConverter)
     var direction by mutableStateOf<SwipeDirection?>(null)
     var fraction by mutableFloatStateOf(0f)
 }
@@ -84,50 +74,45 @@ class SwipeState {
 fun rememberSwipeState(): SwipeState = remember { SwipeState() }
 
 /**
- * Applies a drag gesture to the surface. [enabled] is used as the pointerInput key so
- * the block restarts when swipe mode is toggled. Pass the composable's
- * [rememberCoroutineScope] and density (from [LocalDensity]) to avoid @Composable constraints.
+ * Reports a swipe past [thresholdPx] towards one of [directions].
+ *
+ * The gesture restarts only when [enabled] or [directions] change, so [onSwipe] has to
+ * read current state (pass it through rememberUpdatedState).
  */
-fun Modifier.swipeToRateGesture(
+fun Modifier.swipeGesture(
     state: SwipeState,
-    scope: CoroutineScope,
     thresholdPx: Float,
-    enabled: Boolean = true,
-    onRating: (FlashcardRating) -> Unit
-): Modifier = this.pointerInput(enabled) {
+    enabled: Boolean,
+    directions: Set<SwipeDirection>,
+    onSwipe: (SwipeDirection) -> Unit
+): Modifier = this.pointerInput(enabled, directions) {
     if (!enabled) return@pointerInput
+    var total = Offset.Zero
+    val reset = {
+        total = Offset.Zero
+        state.direction = null
+        state.fraction = 0f
+    }
     detectDragGestures(
-        onDragStart = {
-            state.direction = null
-            state.fraction = 0f
-        },
-        onDrag = { change, dragAmount ->
-            change.consume()
-            scope.launch {
-                state.offset.snapTo(state.offset.value + dragAmount)
-            }
-            val x = state.offset.value.x
-            val y = state.offset.value.y
-            state.direction = when {
-                abs(x) >= abs(y) -> if (x < 0) SwipeDirection.LEFT else SwipeDirection.RIGHT
-                else             -> if (y < 0) SwipeDirection.UP   else SwipeDirection.DOWN
-            }
-            val dominant = if (abs(x) >= abs(y)) abs(x) else abs(y)
-            state.fraction = (dominant / thresholdPx).coerceIn(0f, 1f)
-        },
+        onDragStart = { reset() },
         onDragEnd = {
-            val rating = if (state.fraction >= 1f) state.direction?.toRating() else null
-            scope.launch { state.offset.snapTo(Offset.Zero) }
-            state.direction = null
-            state.fraction = 0f
-            if (rating != null) onRating(rating)
+            val swiped = state.direction.takeIf { state.fraction >= 1f }
+            reset()
+            if (swiped != null) onSwipe(swiped)
         },
-        onDragCancel = {
-            scope.launch { state.offset.snapTo(Offset.Zero) }
-            state.direction = null
-            state.fraction = 0f
-        }
-    )
+        onDragCancel = reset
+    ) { change, dragAmount ->
+        change.consume()
+        total += dragAmount
+        val x = total.x
+        val y = total.y
+        val direction = when {
+            abs(x) >= abs(y) -> if (x < 0) SwipeDirection.LEFT else SwipeDirection.RIGHT
+            else             -> if (y < 0) SwipeDirection.UP   else SwipeDirection.DOWN
+        }.takeIf { it in directions }
+        state.direction = direction
+        state.fraction = if (direction == null) 0f else (maxOf(abs(x), abs(y)) / thresholdPx).coerceIn(0f, 1f)
+    }
 }
 
 /**
@@ -136,11 +121,23 @@ fun Modifier.swipeToRateGesture(
  */
 @Composable
 fun SwipeTintOverlay(direction: SwipeDirection?, fraction: Float, modifier: Modifier = Modifier) {
-    if (direction == null || fraction <= 0f) return
+    if (direction == null) return
+    SwipeTint(direction, fraction, direction.color(), direction.toRating().displayName, modifier)
+}
+
+@Composable
+fun SwipeTint(
+    direction: SwipeDirection,
+    fraction: Float,
+    color: Color,
+    label: String,
+    modifier: Modifier = Modifier
+) {
+    if (fraction <= 0f) return
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(direction.color().copy(alpha = (fraction * 0.88f).coerceIn(0f, 0.88f))),
+            .background(color.copy(alpha = (fraction * 0.88f).coerceIn(0f, 0.88f))),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -154,10 +151,12 @@ fun SwipeTintOverlay(direction: SwipeDirection?, fraction: Float, modifier: Modi
                 modifier = Modifier.size(48.dp)
             )
             Text(
-                text = direction.toRating().displayName,
+                text = label,
                 color = Color.White,
                 fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp)
             )
         }
     }

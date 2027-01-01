@@ -30,7 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +52,8 @@ import com.cardpop.app.domain.model.FlashcardRating
 import com.cardpop.app.data.source.FlashcardUiPreferences
 import com.cardpop.app.data.model.FlashcardFont
 import com.cardpop.app.data.model.FlashcardTheme
+import com.cardpop.app.domain.model.SwipeDirection
+import com.cardpop.app.presentation.component.flashcard.FlashcardFonts
 
 /**
  * Flashcard overlay container. The header is always draggable; the bottom-right
@@ -61,6 +63,9 @@ import com.cardpop.app.data.model.FlashcardTheme
  * When [swipeToRateEnabled] is true the four rating buttons are replaced by
  * directional swipe gestures (← Again · → Easy · ↑ Good · ↓ Hard). A one-time
  * [SwipeCoachmark] is shown while [showSwipeOnboarding] is true.
+ *
+ * A card with answer options ([ChoiceState]) has a step before that: a swipe towards an
+ * option, or a tap on it, picks it and shows the answer. Rating follows as on any card.
  */
 @Composable
 fun FlashcardContainer(
@@ -84,8 +89,18 @@ fun FlashcardContainer(
 ) {
     var showAnswer by remember { mutableStateOf(false) }
     val swipeActive = showAnswer && swipeToRateEnabled
+    val choice = rememberChoiceState(flashcard)
+    val picking = choice != null && !showAnswer
+    val swipeDirections = if (picking) choice!!.places.keys else SwipeDirection.entries.toSet()
     val swipeState = rememberSwipeState()
-    val scope = rememberCoroutineScope()
+    val choiceFont = remember(font, customFontFile) { FlashcardFonts.resolve(font, customFontFile) }
+    val pick: (String) -> Unit = { option ->
+        choice?.picked = option
+        showAnswer = true
+    }
+    val onSwipe by rememberUpdatedState<(SwipeDirection) -> Unit> { direction ->
+        if (picking) choice?.places?.get(direction)?.let(pick) else onRating(direction.toRating())
+    }
     val density = LocalDensity.current.density
     val thresholdPx = 120f * density
 
@@ -124,14 +139,18 @@ fun FlashcardContainer(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .swipeToRateGesture(
+                            .swipeGesture(
                                 state = swipeState,
-                                scope = scope,
                                 thresholdPx = thresholdPx,
-                                enabled = swipeActive,
-                                onRating = onRating
+                                enabled = picking || swipeActive,
+                                directions = swipeDirections,
+                                onSwipe = { onSwipe(it) }
                             )
                     ) {
+                        if (picking) {
+                            ChoiceTopOption(choice!!, theme, choiceFont, questionFontSize, pick)
+                        }
+
                         FlashcardContent(
                             flashcard = flashcard,
                             showAnswer = showAnswer,
@@ -139,11 +158,29 @@ fun FlashcardContainer(
                             theme = theme,
                             font = font,
                             customFontFile = customFontFile,
-                            questionFontSize = questionFontSize,
+                            // Once answered, the result and the answer need the room.
+                            questionFontSize = if (choice != null && showAnswer) {
+                                minOf(questionFontSize, answerFontSize)
+                            } else questionFontSize,
                             answerFontSize = answerFontSize,
-                            scrollEnabled = !swipeActive,
-                            modifier = Modifier.weight(1f)
+                            // While picking, the whole front has to be visible, so it
+                            // shrinks to fit instead of scrolling.
+                            scrollEnabled = !swipeActive && !picking,
+                            shrinkQuestionToFit = picking,
+                            modifier = Modifier.weight(1f),
+                            questionText = choice?.card?.text ?: flashcard.question,
+                            showAnswerButton = choice == null,
+                            afterQuestion = {
+                                choice?.let { ChoiceResult(it, theme, choiceFont, questionFontSize) }
+                            }
                         )
+
+                        if (picking) {
+                            ChoiceLowerOptions(
+                                choice!!, theme, choiceFont, questionFontSize, pick,
+                                onShowAnswer = { showAnswer = true }
+                            )
+                        }
 
                         if (showAnswer && !swipeToRateEnabled) {
                             FlashcardControls(
@@ -156,6 +193,10 @@ fun FlashcardContainer(
                                 )
                             )
                         }
+                    }
+
+                    if (picking) {
+                        ChoiceTintOverlay(choice!!, swipeState)
                     }
 
                     if (swipeActive) {

@@ -37,6 +37,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +60,7 @@ import com.cardpop.app.R
 import com.cardpop.app.data.entity.FlashcardEntity
 import com.cardpop.app.data.model.FlashcardFont
 import com.cardpop.app.data.model.FlashcardTheme
+import com.cardpop.app.domain.util.SpokenText
 import com.cardpop.app.presentation.component.flashcard.FlashcardFonts
 import com.cardpop.app.util.FlashcardTts
 import com.cardpop.app.util.PlecoLauncher
@@ -88,7 +90,13 @@ fun FlashcardContent(
     questionFontSize: Float = 17f,
     answerFontSize: Float = 17f,
     scrollEnabled: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The front as shown; a card with answer options leaves its options line out. */
+    questionText: String = flashcard.question,
+    showAnswerButton: Boolean = true,
+    afterQuestion: @Composable () -> Unit = { },
+    /** Make a long front smaller instead of cutting it off. Only without [scrollEnabled]. */
+    shrinkQuestionToFit: Boolean = false
 ) {
     val scrollState = rememberScrollState()
     val context = LocalContext.current
@@ -115,7 +123,7 @@ fun FlashcardContent(
                 .combinedClickable(
                     onClick = {},
                     onLongClick = {
-                        clipboardManager.setText(AnnotatedString(flashcard.question))
+                        clipboardManager.setText(AnnotatedString(questionText))
                         android.widget.Toast.makeText(context, context.getString(R.string.copied_to_clipboard), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 ),
@@ -128,8 +136,20 @@ fun FlashcardContent(
                     .fillMaxWidth()
                     .padding(6.dp)
             ) {
-                Text(
-                    text = flashcard.question,
+                if (shrinkQuestionToFit && questionText.isNotEmpty()) ShrinkingText(
+                    text = questionText,
+                    style = TextStyle(
+                        color = FlashcardColors.getQuestionTextColor(theme),
+                        fontFamily = questionFontFamily,
+                        textAlign = TextAlign.Center,
+                        letterSpacing = questionLetterSpacing,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    maxFontSize = questionFontSize,
+                    // Measured after the picture, so the text gives way to it.
+                    modifier = Modifier.weight(1f, fill = false)
+                ) else if (questionText.isNotEmpty()) Text(
+                    text = questionText,
                     color = FlashcardColors.getQuestionTextColor(theme),
                     fontSize = questionFontSize.sp,
                     fontFamily = questionFontFamily,
@@ -150,7 +170,9 @@ fun FlashcardContent(
             }
         }
 
-        if (!showAnswer) {
+        if (showAnswer) afterQuestion()
+
+        if (!showAnswer && showAnswerButton) {
             // Show Answer button with theme-aware accent
             Button(
                 onClick = onShowAnswer,
@@ -180,7 +202,8 @@ fun FlashcardContent(
                     )
                 }
             }
-        } else {
+        } else if (showAnswer) {
+            val spoken = SpokenText.of(questionText, flashcard.answer)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -194,7 +217,7 @@ fun FlashcardContent(
                                 android.widget.Toast.LENGTH_SHORT
                             ).show()
                         }
-                        FlashcardTts.speak(context, flashcard.question)
+                        FlashcardTts.speak(context, spoken)
                     },
                     modifier = Modifier.height(32.dp)
                 ) {
@@ -208,7 +231,7 @@ fun FlashcardContent(
 
                 if (plecoAvailable) {
                     TextButton(
-                        onClick = { PlecoLauncher.lookup(context, flashcard.question) },
+                        onClick = { PlecoLauncher.lookup(context, spoken) },
                         modifier = Modifier.height(32.dp)
                     ) {
                         Text(

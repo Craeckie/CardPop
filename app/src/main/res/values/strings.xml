@@ -317,6 +317,9 @@
     <string name="edit_flashcard_title">Edit Flashcard</string>
     <string name="flashcard_question_label">Question</string>
     <string name="flashcard_question_placeholder">Enter your question...</string>
+    <string name="flashcard_question_choice_hint">For answers to choose from, end with a line like [right | wrong], the right one first (2–4).</string>
+    <string name="choice_correct">Correct answer</string>
+    <string name="choice_your_pick">Your pick</string>
     <string name="flashcard_answer_label">Answer</string>
     <string name="flashcard_answer_placeholder">Enter your answer...</string>
     <string name="flashcard_save_button">Save</string>
