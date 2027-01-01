@@ -1,0 +1,11 @@
+## ✨ New Features
+
+- 💾 **Backup section in the settings** — shows the backup folder, the last backup and why it failed; back up now, restore, or change the folder. If the new folder already has a backup, you choose whether to restore or overwrite it
+- 🔗 **Share backup** — sends a fresh backup to another app: `backup.json`, or a ZIP with the pictures if your cards have any
+
+## 🐛 Fixes
+
+- 🐛 A restore that fails midway now keeps your existing cards
+- 🐛 A backup that could not be written is no longer reported as successful
+
+**Full Changelog**: https://github.com/Craeckie/CardPop/compare/v2.11.0...v2.12.0
