@@ -24,7 +24,7 @@ import com.cardpop.app.domain.util.FontGlyphs
 import java.io.File
 
 object FlashcardFonts {
-    private var cachedFile: String? = null
+    private var cachedKey: String? = null
     private var cachedFamily: FontFamily? = null
 
     fun resolve(font: FlashcardFont, customFontFile: File? = null): FontFamily = when (font) {
@@ -40,9 +40,11 @@ object FlashcardFonts {
     @Suppress("DEPRECATION")
     private fun loadCustom(file: File?): FontFamily {
         if (file == null || !file.exists()) return FontFamily.Default
-        if (file.absolutePath == cachedFile && cachedFamily != null) return cachedFamily!!
+        // A newly loaded font is saved under the same name.
+        val key = "${file.absolutePath}:${file.lastModified()}"
+        if (key == cachedKey && cachedFamily != null) return cachedFamily!!
         val family = FontFamily(Typeface.createFromFile(file))
-        cachedFile = file.absolutePath
+        cachedKey = key
         cachedFamily = family
         return family
     }
