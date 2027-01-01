@@ -94,6 +94,9 @@ fun FlashcardContainer(
     val swipeDirections = if (picking) choice!!.places.keys else SwipeDirection.entries.toSet()
     val swipeState = rememberSwipeState()
     val choiceFont = remember(font, customFontFile) { FlashcardFonts.resolve(font, customFontFile) }
+    val choiceLatinSize = answerFontSize.takeIf {
+        remember(font, customFontFile) { FlashcardFonts.isChinese(font, customFontFile) }
+    }
     val pick: (String) -> Unit = { option ->
         choice?.picked = option
         showAnswer = true
@@ -148,7 +151,7 @@ fun FlashcardContainer(
                             )
                     ) {
                         if (picking) {
-                            ChoiceTopOption(choice!!, theme, choiceFont, questionFontSize, pick)
+                            ChoiceTopOption(choice!!, theme, choiceFont, questionFontSize, choiceLatinSize, pick)
                         }
 
                         FlashcardContent(
@@ -171,13 +174,13 @@ fun FlashcardContainer(
                             questionText = choice?.card?.text ?: flashcard.question,
                             showAnswerButton = choice == null,
                             afterQuestion = {
-                                choice?.let { ChoiceResult(it, theme, choiceFont, questionFontSize) }
+                                choice?.let { ChoiceResult(it, theme, choiceFont, questionFontSize, choiceLatinSize) }
                             }
                         )
 
                         if (picking) {
                             ChoiceLowerOptions(
-                                choice!!, theme, choiceFont, questionFontSize, pick,
+                                choice!!, theme, choiceFont, questionFontSize, choiceLatinSize, pick,
                                 onShowAnswer = { showAnswer = true }
                             )
                         }

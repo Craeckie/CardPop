@@ -20,6 +20,7 @@ package com.cardpop.app.presentation.component.flashcard
 import android.graphics.Typeface
 import androidx.compose.ui.text.font.FontFamily
 import com.cardpop.app.data.model.FlashcardFont
+import com.cardpop.app.domain.util.FontGlyphs
 import java.io.File
 
 object FlashcardFonts {
@@ -30,6 +31,11 @@ object FlashcardFonts {
         FlashcardFont.DEFAULT -> FontFamily.Default
         FlashcardFont.CUSTOM -> loadCustom(customFontFile)
     }
+
+    /** A custom font with Chinese glyphs of its own: it is meant for the Chinese text only. */
+    fun isChinese(font: FlashcardFont, customFontFile: File?): Boolean =
+        font == FlashcardFont.CUSTOM && customFontFile != null &&
+            FontGlyphs.has(customFontFile, '中'.code)
 
     @Suppress("DEPRECATION")
     private fun loadCustom(file: File?): FontFamily {

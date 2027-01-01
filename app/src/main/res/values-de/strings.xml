@@ -156,7 +156,7 @@
 
     <!-- Flashcard font -->
     <string name="settings_appearance_flashcard_font">Schriftart der Karteikarte</string>
-    <string name="settings_appearance_flashcard_font_description">Schriftart für den Fragetext der Karteikarte. Die Antwort verwendet immer die Systemschrift.</string>
+    <string name="settings_appearance_flashcard_font_description">Schriftart für den Fragetext der Karteikarte. Enthält sie chinesische Zeichen, gilt sie nur für chinesischen Text. Anderer Text und die Antwort verwenden die Systemschrift.</string>
     <string name="flashcard_font_none">Systemschrift (keine eigene Schrift geladen)</string>
     <string name="flashcard_font_load_button">Schriftdatei laden</string>
     <string name="flashcard_font_remove_button">Entfernen</string>

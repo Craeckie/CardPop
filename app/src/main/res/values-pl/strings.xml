@@ -156,7 +156,7 @@
 
     <!-- Flashcard font -->
     <string name="settings_appearance_flashcard_font">Czcionka fiszek</string>
-    <string name="settings_appearance_flashcard_font_description">Czcionka używana dla pytania na fiszce. Odpowiedź zawsze używa czcionki systemowej.</string>
+    <string name="settings_appearance_flashcard_font_description">Czcionka używana dla pytania na fiszce. Jeśli zawiera chińskie znaki, dotyczy tylko tekstu po chińsku. Pozostały tekst i odpowiedź używają czcionki systemowej.</string>
     <string name="flashcard_font_none">Czcionka systemowa (brak własnej czcionki)</string>
     <string name="flashcard_font_load_button">Wczytaj plik czcionki</string>
     <string name="flashcard_font_remove_button">Usuń</string>

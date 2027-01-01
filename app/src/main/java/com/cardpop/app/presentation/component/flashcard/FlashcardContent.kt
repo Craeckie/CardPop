@@ -104,6 +104,7 @@ fun FlashcardContent(
     val clipboardManager = LocalClipboardManager.current
     val questionFontFamily = remember(font, customFontFile) { FlashcardFonts.resolve(font, customFontFile) }
     val questionLetterSpacing = font.letterSpacingEm.em
+    val chineseFont = remember(font, customFontFile) { FlashcardFonts.isChinese(font, customFontFile) }
 
     // Warm the TTS engine so the first 🔊 tap doesn't pay init latency.
     LaunchedEffect(Unit) { FlashcardTts.init(context) }
@@ -136,7 +137,7 @@ fun FlashcardContent(
                     .fillMaxWidth()
                     .padding(6.dp)
             ) {
-                if (shrinkQuestionToFit && questionText.isNotEmpty()) ShrinkingText(
+                if (questionText.isNotEmpty()) QuestionText(
                     text = questionText,
                     style = TextStyle(
                         color = FlashcardColors.getQuestionTextColor(theme),
@@ -145,19 +146,11 @@ fun FlashcardContent(
                         letterSpacing = questionLetterSpacing,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    maxFontSize = questionFontSize,
+                    size = questionFontSize,
+                    latinSize = answerFontSize.takeIf { chineseFont },
+                    shrinkToFit = shrinkQuestionToFit,
                     // Measured after the picture, so the text gives way to it.
-                    modifier = Modifier.weight(1f, fill = false)
-                ) else if (questionText.isNotEmpty()) Text(
-                    text = questionText,
-                    color = FlashcardColors.getQuestionTextColor(theme),
-                    fontSize = questionFontSize.sp,
-                    fontFamily = questionFontFamily,
-                    textAlign = TextAlign.Center,
-                    lineHeight = (questionFontSize * 24f / 17f).sp,
-                    letterSpacing = questionLetterSpacing,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = if (shrinkQuestionToFit) Modifier.weight(1f, fill = false) else Modifier
                 )
 
                 // Question image

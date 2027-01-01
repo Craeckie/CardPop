@@ -41,10 +41,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -53,6 +55,7 @@ import com.cardpop.app.data.entity.FlashcardEntity
 import com.cardpop.app.data.model.FlashcardTheme
 import com.cardpop.app.domain.model.SwipeDirection
 import com.cardpop.app.domain.util.ChoiceOptions
+import com.cardpop.app.domain.util.ScriptRuns
 
 /** The pick step of one shown card with answer options. */
 class ChoiceState(val card: ChoiceOptions) {
@@ -83,10 +86,23 @@ private const val MAX_OPTION_FONT_SIZE = 22f
 private class OptionStyle(
     val theme: FlashcardTheme,
     val font: FontFamily,
-    questionFontSize: Float
+    questionFontSize: Float,
+    private val latinSize: Float?
 ) {
     val fontSize = minOf(questionFontSize, MAX_OPTION_FONT_SIZE)
+
+    /** [option] as shown; with a Chinese question font, only its Chinese parts use that. */
+    fun text(option: String): AnnotatedString =
+        if (latinSize == null) AnnotatedString(option)
+        else byScript(option, fontSize, latinSizeAt(fontSize, fontSize, latinSize), LINE_HEIGHT)
+
+    /** Not set when [text] gives its lines their own. */
+    fun lineHeight(option: String): TextUnit =
+        if (latinSize != null && ScriptRuns.hasOther(option)) TextUnit.Unspecified
+        else (fontSize * LINE_HEIGHT).sp
 }
+
+private const val LINE_HEIGHT = 1.3f
 
 /** Text in the largest size up to [maxFontSize] that fits, so that nothing is cut off. */
 @Composable
@@ -112,11 +128,12 @@ fun ChoiceTopOption(
     theme: FlashcardTheme,
     font: FontFamily,
     fontSize: Float,
+    latinSize: Float?,
     onPick: (String) -> Unit
 ) {
     choice.places[SwipeDirection.UP]?.let { option ->
         Option(
-            option, SwipeDirection.UP, OptionStyle(theme, font, fontSize), onPick,
+            option, SwipeDirection.UP, OptionStyle(theme, font, fontSize, latinSize), onPick,
             Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp)
         )
     }
@@ -129,10 +146,11 @@ fun ChoiceLowerOptions(
     theme: FlashcardTheme,
     font: FontFamily,
     fontSize: Float,
+    latinSize: Float?,
     onPick: (String) -> Unit,
     onShowAnswer: () -> Unit
 ) {
-    val style = OptionStyle(theme, font, fontSize)
+    val style = OptionStyle(theme, font, fontSize, latinSize)
     val left = choice.places[SwipeDirection.LEFT]
     val right = choice.places[SwipeDirection.RIGHT]
     val down = choice.places[SwipeDirection.DOWN]
@@ -205,10 +223,10 @@ private fun Option(
         ) {
             if (direction != SwipeDirection.RIGHT) Arrow(direction.icon())
             Text(
-                text = text,
+                text = style.text(text),
                 fontFamily = style.font,
                 fontSize = style.fontSize.sp,
-                lineHeight = (style.fontSize * 1.3f).sp,
+                lineHeight = style.lineHeight(text),
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f, fill = false).padding(horizontal = 6.dp)
@@ -234,8 +252,14 @@ fun ChoiceTintOverlay(choice: ChoiceState, state: SwipeState) {
 /** After the pick: the right option, and the picked one if it was wrong. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ChoiceResult(choice: ChoiceState, theme: FlashcardTheme, font: FontFamily, fontSize: Float) {
-    val style = OptionStyle(theme, font, fontSize)
+fun ChoiceResult(
+    choice: ChoiceState,
+    theme: FlashcardTheme,
+    font: FontFamily,
+    fontSize: Float,
+    latinSize: Float?
+) {
+    val style = OptionStyle(theme, font, fontSize, latinSize)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -275,10 +299,10 @@ private fun Verdict(
         ) {
             Icon(imageVector = icon, contentDescription = description, modifier = Modifier.size(18.dp))
             Text(
-                text = text,
+                text = style.text(text),
                 fontFamily = style.font,
                 fontSize = style.fontSize.sp,
-                lineHeight = (style.fontSize * 1.3f).sp,
+                lineHeight = style.lineHeight(text),
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
