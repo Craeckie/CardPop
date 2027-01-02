@@ -52,6 +52,7 @@ import com.cardpop.app.presentation.viewmodel.CategoryViewModel
 import com.cardpop.app.presentation.viewmodel.CsvImportViewModel
 import com.cardpop.app.presentation.viewmodel.CsvImportUiState
 import com.cardpop.app.presentation.viewmodel.ImportStep
+import com.cardpop.app.util.SharedImport
 import com.cardpop.app.util.resolveDisplayName
 
 /**
@@ -61,6 +62,7 @@ import com.cardpop.app.util.resolveDisplayName
 @Composable
 fun CsvImportScreen(
     onNavigateBack: () -> Unit,
+    sharedImport: SharedImport? = null,
     viewModel: CsvImportViewModel = hiltViewModel(),
     categoryViewModel: CategoryViewModel = hiltViewModel()
 ) {
@@ -79,6 +81,10 @@ fun CsvImportScreen(
         if (selectedCategoryId == null && pendingNewCategoryName == null && categoryUiState.categories.isNotEmpty()) {
             selectedCategoryId = categoryUiState.categories.first().id
         }
+    }
+
+    LaunchedEffect(sharedImport) {
+        sharedImport?.let { viewModel.loadShared(it, context.contentResolver) }
     }
 
     // SAF file picker launcher
@@ -175,7 +181,10 @@ fun CsvImportScreen(
                 ImportStep.ERROR -> {
                     ErrorStep(
                         error = uiState.error ?: "Unknown error",
-                        onClose = { viewModel.clearError() }
+                        onClose = {
+                            viewModel.reset()
+                            onNavigateBack()
+                        }
                     )
                 }
             }

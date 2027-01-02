@@ -20,16 +20,9 @@ package com.cardpop.app.presentation.screen
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.cardpop.app.data.repository.SettingsRepository
-import com.cardpop.app.data.model.AppTheme
-import com.cardpop.app.presentation.theme.FloatingLearningTheme
+import com.cardpop.app.presentation.theme.AppContent
 import com.cardpop.app.presentation.navigation.AppNavigation
 import com.cardpop.app.service.MorningReminderScheduler
 import com.cardpop.app.util.PermissionHelper
@@ -59,23 +52,7 @@ class MainActivity : AppCompatActivity() {
         MorningReminderScheduler.schedule(this)
         
         setContent {
-            // Observe theme preference from SettingsRepository
-            val currentTheme by settingsManager.appTheme.collectAsState()
-            
-            // Determine if dark theme should be used based on app theme setting
-            val isDarkTheme = when (currentTheme) {
-                AppTheme.LIGHT -> false
-                AppTheme.DARK -> true
-                AppTheme.BLACK -> true
-                AppTheme.SYSTEM -> isSystemInDarkTheme()
-            }
-            
-            // Update system bars to match in-app theme (not device theme)
-            LaunchedEffect(isDarkTheme) {
-                updateSystemBars(isDarkTheme)
-            }
-            
-            FloatingLearningTheme(appTheme = currentTheme) {
+            AppContent(settingsManager) {
                 val navController = rememberNavController()
                 
                 // Use extracted navigation component
@@ -85,25 +62,6 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
-    }
-    
-    /**
-     * Updates system bars (status bar and navigation bar) to match the in-app theme.
-     * This ensures system bars follow the app theme, not the device theme.
-     */
-    private fun updateSystemBars(isDarkTheme: Boolean) {
-        enableEdgeToEdge(
-            statusBarStyle = androidx.activity.SystemBarStyle.auto(
-                lightScrim = android.graphics.Color.TRANSPARENT,
-                darkScrim = android.graphics.Color.TRANSPARENT,
-                detectDarkMode = { isDarkTheme }
-            ),
-            navigationBarStyle = androidx.activity.SystemBarStyle.auto(
-                lightScrim = android.graphics.Color.TRANSPARENT,
-                darkScrim = android.graphics.Color.TRANSPARENT,
-                detectDarkMode = { isDarkTheme }
-            )
-        )
     }
 }
 

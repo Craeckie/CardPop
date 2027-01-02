@@ -28,6 +28,8 @@ import com.cardpop.app.data.importer.ImportParseOutcome
 import com.cardpop.app.data.csv.CsvImportResult
 import com.cardpop.app.data.csv.CsvParseResult
 import com.cardpop.app.domain.usecase.csv.ImportCsvUseCase
+import com.cardpop.app.util.SharedImport
+import com.cardpop.app.util.resolveDisplayName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.InputStream
 import javax.inject.Inject
 
 /**
@@ -60,51 +63,61 @@ class CsvImportViewModel @Inject constructor(
      */
     private var cachedParseResult: CsvParseResult? = null
 
-    private var pendingUri: Uri? = null
+    /** Set once, so that a recreated activity does not load the shared content again. */
+    private var sharedLoaded = false
 
     /**
      * Sets the file to be imported (from SAF picker result).
      * Automatically triggers parsing for preview.
      */
     fun setFile(uri: Uri, fileName: String, contentResolver: android.content.ContentResolver) {
-        pendingUri = uri
+        preview(fileName) { contentResolver.openInputStream(uri) }
+    }
+
+    /** Previews text shared by another app, as if it were the content of a file. */
+    fun setText(text: String) {
+        preview(fileName = null) { text.byteInputStream() }
+    }
+
+    /** Previews what another app sent; only the first call does anything. */
+    fun loadShared(shared: SharedImport, contentResolver: android.content.ContentResolver) {
+        if (sharedLoaded) return
+        sharedLoaded = true
+        when (shared) {
+            is SharedImport.File ->
+                setFile(shared.uri, resolveDisplayName(contentResolver, shared.uri), contentResolver)
+            is SharedImport.Text -> setText(shared.text)
+            SharedImport.Unreadable -> _uiState.value = _uiState.value.copy(
+                error = application.getString(R.string.csv_import_error_nothing_shared),
+                step = ImportStep.ERROR
+            )
+        }
+    }
+
+    /**
+     * Parses the content for preview.
+     *
+     * The format is detected from the leading bytes by [ImportFileParser]; the
+     * file name is not consulted, because the SAF picker often hands us an opaque
+     * document id rather than a name. Caches the result for [executeImport].
+     */
+    private fun preview(fileName: String?, open: () -> InputStream?) {
         _uiState.value = _uiState.value.copy(
             fileName = fileName,
             parseResult = null,
             importResult = null,
             error = null,
-            step = ImportStep.PREVIEW_READY
+            isLoading = true,
+            step = ImportStep.PARSING
         )
 
-        // Automatically parse for preview
-        parseForPreview(contentResolver)
-    }
-
-    /**
-     * Parses the file for preview.
-     *
-     * The format is detected from the file's leading bytes by [ImportFileParser]; the
-     * file name is not consulted, because the SAF picker often hands us an opaque
-     * document id rather than a name. Caches the result for [executeImport].
-     */
-    fun parseForPreview(contentResolver: android.content.ContentResolver) {
-        val uri = pendingUri ?: run {
-            _uiState.value = _uiState.value.copy(error = "No file selected")
-            return
-        }
-
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isLoading = true,
-                step = ImportStep.PARSING
-            )
-
             try {
-                contentResolver.openInputStream(uri)?.use { inputStream ->
-                    val outcome = withContext(Dispatchers.IO) {
-                        importFileParser.parse(inputStream, application.cacheDir)
-                    }
-
+                // Opening can block too, when the provider fetches the file first.
+                val parsed = withContext(Dispatchers.IO) {
+                    open()?.use { importFileParser.parse(it, application.cacheDir) }
+                }
+                parsed?.let { outcome ->
                     when (outcome) {
                         is ImportParseOutcome.Unsupported -> {
                             cachedParseResult = null
@@ -232,7 +245,6 @@ class CsvImportViewModel @Inject constructor(
      * Resets the import state for a new import operation.
      */
     fun reset() {
-        pendingUri = null
         cachedParseResult = null
         _uiState.value = CsvImportUiState()
     }
