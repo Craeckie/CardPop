@@ -1,0 +1,9 @@
+## ✨ New Features
+
+- 📤 **Share to import** — share a CSV/TSV file to CardPop, or use "Open with", and the import preview opens with it. CSV lines shared as text work too. Done or Back returns to the app you came from
+
+## 🐛 Fixes
+
+- 🐛 Closing an import error now leaves the screen instead of showing "Unknown error" again
+
+**Full Changelog**: https://github.com/Craeckie/CardPop/compare/v2.13.0...v2.14.0
